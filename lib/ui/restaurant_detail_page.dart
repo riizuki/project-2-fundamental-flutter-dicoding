@@ -6,6 +6,7 @@ import 'package:restaurant_submission/provider/restaurant_provider.dart';
 import 'package:restaurant_submission/provider/result_state.dart';
 import 'package:restaurant_submission/data/model/menu_item.dart';
 import 'package:restaurant_submission/data/model/customer_review.dart';
+import 'package:restaurant_submission/provider/favorite_provider.dart';
 
 class RestaurantDetailPage extends StatefulWidget {
   static const routeName = '/restaurant_detail';
@@ -42,7 +43,44 @@ class RestaurantDetailPageState extends State<RestaurantDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Restaurant')),
+      appBar: AppBar(
+        title: const Text('Detail Restaurant'),
+        actions: [
+          Consumer<FavoriteProvider>(
+            builder: (context, favoriteProvider, _) {
+              final isFavorite = favoriteProvider.isFavorited;
+              return IconButton(
+                icon: Icon(
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavorite ? Colors.red : null,
+                ),
+                onPressed: () async {
+                  final restaurantId = widget.restaurantId;
+                  final provider = context.read<RestaurantProvider>();
+
+                  if (isFavorite) {
+                    await context.read<FavoriteProvider>().removeFavorite(
+                      restaurantId,
+                    );
+                  } else {
+                    // Get the current restaurant detail and save it
+                    if (provider
+                        .restaurantDetailResult
+                        .restaurant
+                        .id
+                        .isNotEmpty) {
+                      final detail = provider.restaurantDetailResult.restaurant;
+                      await context.read<FavoriteProvider>().addFavorite(
+                        detail,
+                      );
+                    }
+                  }
+                },
+              );
+            },
+          ),
+        ],
+      ),
       body: _buildDetail(),
     );
   }
@@ -53,6 +91,12 @@ class RestaurantDetailPageState extends State<RestaurantDetailPage> {
         if (state.detailState == ResultState.loading) {
           return const Center(child: CircularProgressIndicator());
         } else if (state.detailState == ResultState.hasData) {
+          // Update favorite status when detail is loaded
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            context.read<FavoriteProvider>().setCurrentDetail(
+              state.restaurantDetailResult.restaurant.id,
+            );
+          });
           return _buildContent(
             context,
             state.restaurantDetailResult.restaurant,

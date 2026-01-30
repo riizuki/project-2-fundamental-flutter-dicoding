@@ -36,7 +36,7 @@ class SearchPageState extends State<SearchPage> {
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: 'Search by name, category, or menu...',
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -125,10 +125,11 @@ class SearchPageState extends State<SearchPage> {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.location_on,
                           size: 16,
-                          color: Colors.grey,
+                          color: Theme.of(context).colorScheme.onSurface
+                              .withAlpha((255 * 0.6).round()),
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -141,7 +142,7 @@ class SearchPageState extends State<SearchPage> {
                     RatingBarIndicator(
                       rating: restaurant.rating,
                       itemBuilder: (context, index) =>
-                          const Icon(Icons.star, color: Colors.amber),
+                          Icon(Icons.star, color: Colors.amber),
                       itemCount: 5,
                       itemSize: 20.0,
                       direction: Axis.horizontal,

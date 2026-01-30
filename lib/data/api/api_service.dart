@@ -7,7 +7,11 @@ import 'package:restaurant_submission/data/model/restaurant_search_result.dart';
 class ApiService {
   static const String _baseUrl = 'https://restaurant-api.dicoding.dev';
 
-  Future<RestaurantListResult> getRestaurants(http.Client client) async {
+  final http.Client client;
+
+  ApiService({required this.client});
+
+  Future<RestaurantListResult> getRestaurants() async {
     final response = await client.get(Uri.parse("$_baseUrl/list"));
     if (response.statusCode == 200) {
       return RestaurantListResult.fromJson(json.decode(response.body));
@@ -16,10 +20,7 @@ class ApiService {
     }
   }
 
-  Future<RestaurantDetailResult> getRestaurantDetail(
-    String id,
-    http.Client client,
-  ) async {
+  Future<RestaurantDetailResult> getRestaurantDetail(String id) async {
     final response = await client.get(Uri.parse("$_baseUrl/detail/$id"));
     if (response.statusCode == 200) {
       return RestaurantDetailResult.fromJson(json.decode(response.body));
@@ -28,10 +29,7 @@ class ApiService {
     }
   }
 
-  Future<RestaurantSearchResult> searchRestaurants(
-    String query,
-    http.Client client,
-  ) async {
+  Future<RestaurantSearchResult> searchRestaurants(String query) async {
     final response = await client.get(Uri.parse("$_baseUrl/search?q=$query"));
     if (response.statusCode == 200) {
       return RestaurantSearchResult.fromJson(json.decode(response.body));
@@ -44,7 +42,6 @@ class ApiService {
     required String id,
     required String name,
     required String review,
-    required http.Client client,
   }) async {
     final response = await client.post(
       Uri.parse("$_baseUrl/review"),

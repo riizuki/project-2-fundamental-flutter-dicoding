@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:restaurant_submission/data/api/api_service.dart';
 import 'package:restaurant_submission/data/model/restaurant_list_result.dart';
 import 'package:restaurant_submission/data/model/restaurant_detail_result.dart';
@@ -12,7 +11,15 @@ class RestaurantProvider extends ChangeNotifier {
   final ApiService apiService;
 
   RestaurantProvider({required this.apiService}) {
-    _fetchAllRestaurants();
+    _listState = ResultState.noData;
+    _listMessage = 'No data to display.';
+    _restaurantListResult = RestaurantListResult(
+      error: false,
+      message: '',
+      count: 0,
+      restaurants: [],
+    );
+
     _searchState = ResultState.noData;
     _searchResult = RestaurantSearchResult(
       error: false,
@@ -49,11 +56,13 @@ class RestaurantProvider extends ChangeNotifier {
   ResultState get listState => _listState;
   String get listMessage => _listMessage;
 
-  Future<dynamic> _fetchAllRestaurants() async {
+  Future<void> fetchRestaurants() async {
     try {
       _listState = ResultState.loading;
       notifyListeners();
-      final restaurants = await apiService.getRestaurants(http.Client());
+
+      final restaurants = await apiService.getRestaurants();
+
       if (restaurants.restaurants.isEmpty) {
         _listState = ResultState.noData;
         _listMessage = 'No restaurants found';
@@ -63,7 +72,7 @@ class RestaurantProvider extends ChangeNotifier {
       }
     } catch (e) {
       _listState = ResultState.error;
-      _listMessage = 'Failed to load restaurants. Check your connection.';
+      _listMessage = 'Failed to load restaurants: $e';
     } finally {
       notifyListeners();
     }
@@ -81,8 +90,7 @@ class RestaurantProvider extends ChangeNotifier {
     try {
       _detailState = ResultState.loading;
       notifyListeners();
-      final detail = await apiService.getRestaurantDetail(id, http.Client());
-      // Assign data first, then set state
+      final detail = await apiService.getRestaurantDetail(id);
       _restaurantDetailResult = detail;
       _detailState = ResultState.hasData;
     } catch (e) {
@@ -113,7 +121,7 @@ class RestaurantProvider extends ChangeNotifier {
     try {
       _searchState = ResultState.loading;
       notifyListeners();
-      final result = await apiService.searchRestaurants(query, http.Client());
+      final result = await apiService.searchRestaurants(query);
       if (result.restaurants.isEmpty) {
         _searchState = ResultState.noData;
         _searchMessage = 'No restaurants found for "$query"';
@@ -139,7 +147,6 @@ class RestaurantProvider extends ChangeNotifier {
         id: id,
         name: name,
         review: review,
-        client: http.Client(),
       );
       if (success) {
         fetchRestaurantDetail(id);
